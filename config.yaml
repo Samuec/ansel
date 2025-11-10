@@ -1,0 +1,47 @@
+io:
+  input_tiff: data/raw_zstack_sample.tif
+  out_dir: outputs/run_YYYYMMDD_HHMM  # Set to null to auto-generate timestamp
+
+calibration:
+  px_xy: 0.10   # µm/pixel
+  dz: 0.30      # µm/slice
+
+segmentation:
+  mode: 2d      # 2d or 3d - process slices individually (2d) or as 3D volume (3d)
+
+cellpose3d:  # Parameters for both 2D and 3D segmentation
+  model_type: cpsam         # use Cellpose-SAM variant (not used if use_gradio_api=true)       # XY pixels (approx. colloid diameter) - not used in API mode
+  flow_threshold: 0.4     # Local: 0.6, API: 0.4 (default)
+  cellprob_threshold: 0.0 # Local: -1.0, API: 0 (default)
+  batch_size: 8           # batch size for 3D processing (not used in 2D mode or API)
+  # cpsam model parameters (used for both local and API):
+
+
+postprocess3d:
+  watershed_split: True  # optional simple split for very large blobs
+  large_blob_factor: 3.0  # > 3× median volume triggers split
+  min_volume_vox: 40      # minimum volume in voxels to keep
+
+usegment3d:
+  enabled: True # Enable u-Segment3D aggregation (only works with 2D slice-by-slice mode)
+  # Distance transform method options:
+  #   - 'edt': Euclidean Distance Transform (fastest)
+  #   - 'cellpose_improve': Cellpose's iterative heat diffusion (exact)
+  #   - 'fmm': Fast marching method (geodesic)
+  #   - 'cellpose_skel': Heat diffusion with skeleton (for complex shapes)
+  #   - 'fmm_skel': Fast marching with skeleton (for complex shapes)
+  dtform_method: edt  # Distance transform method
+  edt_fixed_point_percentile: 0.01  # For skeleton methods: percentile for centroid placement
+  smooth_skel_sigma: 1  # For skeleton methods: Gaussian smoothing sigma
+  gradient_decay: 0.25  # Gradient descent decay rate
+
+runtime:
+  device: auto            # cpu|cuda|mps|auto (not used if use_gradio_api=true)
+  use_gradio_api: true  # true to use Hugging Face Gradio API instead of local model
+  model_path: C:\Users\Sam\.cellpose\models
+                          # Models should be in: C:/Users/sgvch/Downloads/cellpose_models/models/
+                          # Set to null to use default location (not used if use_gradio_api=true)
+  compute_3d_measurements: true  # Compute 3D centroids and measurements (volume, mean intensity, etc.)
+  save_slice_centroids: true
+  save_per_slice_images: true  # Save individual slice images, labels, and flows to slices/ subdirectory
+

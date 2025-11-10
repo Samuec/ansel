@@ -1,0 +1,11 @@
+cellpose
+numpy
+pandas
+tifffile
+scikit-image
+pyyaml
+pyarrow
+tqdm
+gradio_client
+scipy
+matplotlib
